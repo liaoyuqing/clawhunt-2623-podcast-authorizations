@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "description": "Guest authorization management page (list + detail drawer) for a podcast back office, React + TypeScript + TDesign, mock API.",
   "scripts": {
     "dev": "vite",

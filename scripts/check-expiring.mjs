@@ -1,13 +1,26 @@
 #!/usr/bin/env node
+// 运行环境：Node >= 22.18（内置 TypeScript 类型剥离，本机 Node 26 实测）。
+// 22.6–22.17 需追加 --experimental-strip-types；Node 18/20 不支持本脚本直接导入 .ts。
+// 页面与 vitest 测试不受此限制（Vite 负责编译）。
+//
 // 确定性离线复现：固定基准日 2026-12-06，验证「30 天内到期」不依赖运行当天。
 // 运行：node scripts/check-expiring.mjs
 import assert from 'node:assert/strict';
-import { seedAuthorizations } from '../src/mock/data.ts';
-import { DEFAULT_FILTERS, filterAuthorizations, isExpiringSoon } from '../src/lib/authorization.ts';
 
-const BASE_ISO = '2026-12-06T00:00:00+08:00';
-const base = new Date(BASE_ISO);
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 18)) {
+  console.error(
+    `需要 Node >= 22.18（内置 TypeScript 类型剥离），当前为 ${process.versions.node}。` +
+      '22.6–22.17 请追加 --experimental-strip-types；Node 18/20 不支持本脚本，但 npm test 与页面仍可运行。',
+  );
+  process.exit(1);
+}
 
+// 版本检查之后再动态导入 .ts 模块，避免旧版本 Node 直接抛语法错误。
+const { seedAuthorizations } = await import('../src/mock/data.ts');
+const { DEFAULT_FILTERS, filterAuthorizations, isExpiringSoon } = await import('../src/lib/authorization.ts');
+
+const base = new Date('2026-12-06T00:00:00+08:00');
 const rows = seedAuthorizations(base);
 const expiring = rows.filter((row) => isExpiringSoon(row, base));
 const filtered = filterAuthorizations(rows, { ...DEFAULT_FILTERS, expiringOnly: true }, base);

@@ -1,29 +1,29 @@
-﻿
+
 > podcast-authorization-console@1.0.0 test
 > vitest run
 
 
  RUN  v3.2.7 <repo>
 
- ✓ src/mock/data.test.ts (5 tests) 8ms
- ✓ src/lib/authorization.test.ts (6 tests) 7ms
- ✓ src/mock/api.test.ts (8 tests) 613ms
- ✓ src/pages/permissions.test.tsx (3 tests) 1619ms
-   ✓ 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮  792ms
-   ✓ 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口  421ms
-   ✓ 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口  403ms
- ✓ src/pages/filters.test.tsx (4 tests) 1644ms
-   ✓ 列表筛选与警示色（AC1） > 默认展示全部 15 条  501ms
+ ✓ src/lib/authorization.test.ts (6 tests) 8ms
+ ✓ src/mock/data.test.ts (5 tests) 9ms
+ ✓ src/mock/api.test.ts (9 tests) 710ms
+ ✓ src/pages/filters.test.tsx (4 tests) 1612ms
+   ✓ 列表筛选与警示色（AC1） > 默认展示全部 15 条  497ms
    ✓ 列表筛选与警示色（AC1） > 勾选「30 天内到期」后只剩 3 条已签署记录  464ms
-   ✓ 列表筛选与警示色（AC1） > 注入固定基准时间 2026-12-06 后临期仍为 3 条（不依赖运行当天）  438ms
- ✓ src/pages/revoke-flow.test.tsx (3 tests) 3599ms
-   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口  1526ms
-   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求  956ms
-   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因  1115ms
+   ✓ 列表筛选与警示色（AC1） > 注入固定基准时间 2026-12-06 后临期仍为 3 条（不依赖运行当天）  416ms
+ ✓ src/pages/permissions.test.tsx (3 tests) 1619ms
+   ✓ 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮  763ms
+   ✓ 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口  449ms
+   ✓ 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口  405ms
+ ✓ src/pages/revoke-flow.test.tsx (3 tests) 3664ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口  1488ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求  1046ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因  1128ms
 
  Test Files  6 passed (6)
-      Tests  29 passed (29)
-   Start at  21:09:03
-   Duration  25.66s (transform 7.90s, setup 2.10s, collect 51.02s, tests 7.49s, environment 5.32s, prepare 745ms)
+      Tests  30 passed (30)
+   Start at  21:23:35
+   Duration  29.95s (transform 8.81s, setup 2.09s, collect 61.57s, tests 7.62s, environment 6.12s, prepare 1.20s)
 
 

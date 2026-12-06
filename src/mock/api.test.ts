@@ -10,8 +10,19 @@ import {
 } from './api';
 import { DEFAULT_FILTERS } from '../lib/authorization';
 
+const PDF_HEAD = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
+const JPEG_HEAD = [0xff, 0xd8, 0xff];
+
+function withHead(head: number[], size: number): BlobPart[] {
+  return [new Uint8Array(head), new Uint8Array(Math.max(0, size - head.length))];
+}
+
 function pdfFile(name: string, size: number): File {
-  return new File([new Uint8Array(size)], name, { type: 'application/pdf' });
+  return new File(withHead(PDF_HEAD, size), name, { type: 'application/pdf' });
+}
+
+function jpgFile(name: string, size = 1024): File {
+  return new File(withHead(JPEG_HEAD, size), name, { type: 'image/jpeg' });
 }
 
 describe('mock API', () => {
@@ -37,10 +48,19 @@ describe('mock API', () => {
     expect(__mockCalls.upload).toHaveLength(0);
   });
 
-  it('接受 10MB 以内的 PDF 并替换文件', async () => {
+  it('拒绝伪装成 PDF 的文本文件（文件头魔数校验）', async () => {
+    const fake = new File(['this is definitely not a pdf'], 'fake.pdf', { type: 'application/pdf' });
+    await expect(uploadAgreement('auth-001', fake)).rejects.toThrow('文件头校验未通过');
+    expect(__mockCalls.upload).toHaveLength(0);
+  });
+
+  it('接受 10MB 以内的 PDF 与 JPG 并替换文件', async () => {
     const updated = await uploadAgreement('auth-001', pdfFile('new-scan.pdf', 1024));
     expect(updated.agreement?.fileName).toBe('new-scan.pdf');
-    expect(__mockCalls.upload).toHaveLength(1);
+    expect(updated.agreement?.mimeType).toBe('application/pdf');
+    const jpgUpdated = await uploadAgreement('auth-001', jpgFile('scan.jpg'));
+    expect(jpgUpdated.agreement?.mimeType).toBe('image/jpeg');
+    expect(__mockCalls.upload).toHaveLength(2);
   });
 
   it('撤销必须带原因，且撤销后已发布节目自动下架', async () => {

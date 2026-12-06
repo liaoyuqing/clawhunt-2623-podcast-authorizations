@@ -5,11 +5,14 @@
 - 前端栈：React 18 + TypeScript + Vite + TDesign React
 - 数据层：本仓库内置 mock API（15 条虚构授权记录），无真实后端依赖
 - 权限：模拟 S2-IAM 的三个角色（`podcast_admin` / `podcast_editor` / `podcast_viewer`），按权限点控制下载、撤销、编辑、上传入口
-- 测试：Vitest + Testing Library，6 个测试文件 29 条用例（含 1 条固定基准时间的确定性用例）
+- 测试：Vitest + Testing Library，6 个测试文件 30 条用例（含固定基准时间的确定性用例与文件头魔数校验用例）
 
 ## 快速开始
 
-要求 Node.js 20 及以上（开发使用 Node 26 验证）。
+运行环境：
+
+- 页面与测试：Node.js 20 及以上（开发使用 Node 26 验证）；`package.json` 的 `engines.node` 为 `>=22.18`，在 20.x 上 `npm install` 会有 engines 警告但 `npm test` / `npm run build` 仍可运行。
+- 确定性校验脚本 `scripts/check-expiring.mjs`：需 Node ≥22.18（内置 TypeScript 类型剥离；本机 Node 26 实测）。22.6–22.17 需追加 `--experimental-strip-types`；Node 18/20 不支持该脚本直接导入 `.ts`，脚本会先检测版本并给出明确错误后以退出码 1 结束（页面与测试不受影响）。
 
 ```powershell
 npm install
@@ -40,27 +43,28 @@ npm run shots
 
  RUN  v3.2.7 <repo>
 
- ✓ src/mock/data.test.ts (5 tests) 8ms
- ✓ src/lib/authorization.test.ts (6 tests) 7ms
- ✓ src/mock/api.test.ts (8 tests) 613ms
- ✓ src/pages/permissions.test.tsx (3 tests) 1619ms
-   ✓ 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮  792ms
-   ✓ 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口  421ms
-   ✓ 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口  403ms
- ✓ src/pages/filters.test.tsx (4 tests) 1644ms
-   ✓ 列表筛选与警示色（AC1） > 默认展示全部 15 条  501ms
+ ✓ src/lib/authorization.test.ts (6 tests) 8ms
+ ✓ src/mock/data.test.ts (5 tests) 9ms
+ ✓ src/mock/api.test.ts (9 tests) 710ms
+ ✓ src/pages/filters.test.tsx (4 tests) 1612ms
+   ✓ 列表筛选与警示色（AC1） > 默认展示全部 15 条  497ms
    ✓ 列表筛选与警示色（AC1） > 勾选「30 天内到期」后只剩 3 条已签署记录  464ms
-   ✓ 列表筛选与警示色（AC1） > 注入固定基准时间 2026-12-06 后临期仍为 3 条（不依赖运行当天）  438ms
- ✓ src/pages/revoke-flow.test.tsx (3 tests) 3599ms
-   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口  1526ms
-   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求  956ms
-   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因  1115ms
+   ✓ 列表筛选与警示色（AC1） > 注入固定基准时间 2026-12-06 后临期仍为 3 条（不依赖运行当天）  416ms
+ ✓ src/pages/permissions.test.tsx (3 tests) 1619ms
+   ✓ 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮  763ms
+   ✓ 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口  449ms
+   ✓ 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口  405ms
+ ✓ src/pages/revoke-flow.test.tsx (3 tests) 3664ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口  1488ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求  1046ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因  1128ms
 
  Test Files  6 passed (6)
-      Tests  29 passed (29)
-   Start at  21:09:03
-   Duration  25.66s (transform 7.90s, setup 2.10s, collect 51.02s, tests 7.49s, environment 5.32s, prepare 745ms)
+      Tests  30 passed (30)
+   Start at  21:23:35
+   Duration  29.95s (transform 8.81s, setup 2.09s, collect 61.57s, tests 7.62s, environment 6.12s, prepare 1.20s)
 ```
+
 
 注：`Duration` 是整个测试进程的墙钟耗时，后面的 `transform` / `setup` / `collect` / `tests` / `environment` 分项是各 worker 并行累计的 CPU 时间，分项之和大于 `Duration` 属于 vitest 的并行统计口径，两者并不矛盾。
 
@@ -69,11 +73,11 @@ npm run shots
 ```text
 vite v7.3.8 building client environment for production...
 transforming...
-✓ 3901 modules transformed.
+✓ 3902 modules transformed.
 dist/index.html                   0.43 kB │ gzip:   0.33 kB
 dist/assets/index-*.css         281.36 kB │ gzip:  30.67 kB
-dist/assets/index-*.js          863.91 kB │ gzip: 255.15 kB
-✓ built in 30.88s
+dist/assets/index-*.js          864.64 kB │ gzip: 255.45 kB
+✓ built in 28.17s
 ```
 
 ## 确定性离线复现（不依赖运行当天）
@@ -83,6 +87,8 @@ dist/assets/index-*.js          863.91 kB │ gzip: 255.15 kB
 ```powershell
 node scripts/check-expiring.mjs
 ```
+
+该脚本依赖 Node ≥22.18 的 TypeScript 类型剥离；低于此版本时脚本先打印版本要求并以退出码 1 退出，不会抛出难以理解的语法错误。
 
 真实输出（同时保存为 [docs/checks/deterministic.log](docs/checks/deterministic.log)）：
 
@@ -127,7 +133,7 @@ node scripts/check-expiring.mjs
 ### 详情抽屉
 
 - 授权信息：范围、有效期、渠道、关联节目数；`podcast_editor` / `podcast_admin` 可切换到编辑态，改授权范围（复选）与起止日期（日期选择器），保存前校验起始日期不得晚于到期日期、范围至少保留一项。
-- 授权书扫描件：展示文件名、类型、大小、上传日期；支持上传或替换，前端校验仅 PDF / JPG 且不超过 10MB，超限或类型不符会提示并拒绝。
+- 授权书扫描件：展示文件名、类型、大小、上传日期；支持上传或替换。前端预检三层：①扩展名/MIME 必须是 PDF 或 JPG；②不超过 10MB；③读取文件头魔数——PDF 必须以 `%PDF-`（`25 50 44 46 2D`）开头，JPG 必须以 `FF D8 FF` 开头，仅改扩展名的伪造文件会被拒绝并提示「文件内容不是有效的 PDF/JPG（文件头校验未通过）」。单测覆盖了「伪造 .pdf 的文本文件被拒」。
 - 关联节目：列出关联节目标题与发布状态；已撤销记录中由撤销自动下架的节目会标注「撤销后自动下架」。
 - 下载授权书：点击后调用签名链接接口，弹窗展示带有效期（900 秒）的临时地址。
 - 撤销授权：仅「已签署」记录显示入口。
@@ -180,6 +186,7 @@ src/
   components/AuthorizationDrawer.tsx      详情抽屉
   components/RevokeAuthorizationDialog.tsx 两步撤销弹窗
   lib/authorization.ts            筛选与临期计算
+  lib/agreement.ts                扫描件类型/大小/文件头魔数校验（api 与抽屉共用）
   mock/data.ts                    15 条虚构数据（seedAuthorizations(base) 可按基准日生成）
   mock/api.ts                     mock API 与调用日志
   mock/iam.ts                     S2-IAM 接口桩
@@ -201,7 +208,8 @@ docs/checks/                      测试日志、构建日志、确定性校验�
 
 ## 已知边界
 
-- 仅前端与 mock 数据，没有真实后端、对象存储与文件解析；上传只做类型与大小校验并保存元数据，不会真正上传二进制。
+- 仅前端与 mock 数据，没有真实后端、对象存储与文件解析；上传只做类型、大小与文件头魔数的前端预检并保存元数据，不会真正上传二进制。前端校验只用于提前拦截明显错误，生产环境必须由服务端重新校验 MIME/魔数、限制大小并做病毒扫描。
+- 权限与数据均为前端可见性控制：`podcast_viewer` 看不到入口只是 UI 层拦截，不构成安全边界；生产必须由服务端鉴权、按权限点校验每个下载/上传/撤销请求，并记录审计日志。
 - 签名下载地址由 mock 生成（示例域名，不可实际下载），真实实现应后端签发有时效的存储地址。
 - 「撤销后节目自动下架」在前端 mock 中体现为把已发布节目置为下架并打标；真实环境的下架编排属于后端职责。
 - 未接入真实 S2-IAM、审计日志与国际化；角色切换是验收演示用开关，真实环境应移除。

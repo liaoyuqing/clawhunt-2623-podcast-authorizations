@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Checkbox, DatePicker, Drawer, MessagePlugin, Tag, Upload } from 'tdesign-react';
 import { hasPermission } from '../mock/iam';
 import { updateAuthorization, uploadAgreement } from '../mock/api';
+import { assertAgreementFile } from '../lib/agreement';
 import { publishedEpisodeCount } from '../lib/authorization';
 import {
   CHANNEL_LABEL,
@@ -70,6 +71,7 @@ export default function AuthorizationDrawer({
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
+      await assertAgreementFile(file);
       const updated = await uploadAgreement(record.id, file);
       onUpdated(updated);
       MessagePlugin.success('授权书扫描件已更新');

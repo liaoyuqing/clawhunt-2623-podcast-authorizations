@@ -1,6 +1,7 @@
 import type { AuthorizationRecord } from '../types';
 import { filterAuthorizations, type AuthorizationFilters } from '../lib/authorization';
-import { MAX_AGREEMENT_BYTES, seedAuthorizations } from './data';
+import { seedAuthorizations } from './data';
+import { assertAgreementFile } from '../lib/agreement';
 
 /**
  * Mock API 层：页面只通过本模块取数，接入真实后端时按同名函数替换为 fetch 即可。
@@ -87,27 +88,19 @@ export async function updateAuthorization(
   return { ...record };
 }
 
-function isAcceptedAgreement(file: File): boolean {
-  const name = file.name.toLowerCase();
-  const byExtension = name.endsWith('.pdf') || name.endsWith('.jpg') || name.endsWith('.jpeg');
-  const byType = file.type === 'application/pdf' || file.type === 'image/jpeg';
-  return byExtension || byType;
-}
-
 /**
  * 上传或替换授权书扫描件。真实实现应先向对象存储申请预签名上传地址，
  * 上传成功后再回写 agreement 元数据；这里只保存元数据并做同样的前端校验。
  */
 export async function uploadAgreement(id: string, file: File): Promise<AuthorizationRecord> {
-  if (!isAcceptedAgreement(file)) throw new Error('仅支持 PDF 或 JPG 格式的授权书扫描件');
-  if (file.size > MAX_AGREEMENT_BYTES) throw new Error('授权书文件不能超过 10MB');
+  const { kind } = await assertAgreementFile(file);
   await delay();
   const record = find(id);
   __mockCalls.upload.push({ id, fileName: file.name, sizeBytes: file.size });
   record.agreement = {
     fileName: file.name,
     sizeBytes: file.size,
-    mimeType: file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name) ? 'image/jpeg' : 'application/pdf',
+    mimeType: kind === 'jpeg' ? 'image/jpeg' : 'application/pdf',
     uploadedAt: new Date().toISOString(),
   };
   record.updatedAt = new Date().toISOString();
