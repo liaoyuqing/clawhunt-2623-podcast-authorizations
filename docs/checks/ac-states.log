@@ -1,0 +1,13 @@
+# 2623 工作台嘉宾授权书管理页 · 验收状态文本日志
+# 由 scripts/capture-screenshots.mjs 用 Playwright 打开真实页面读取 DOM 后生成，不是手写估计。
+# 生成时间（UTC）：2026-12-06T12:43:17.563Z
+# 字段：AC | 场景 | 期望 | 实测 | 证据文件（相对仓库根目录）
+AC=AC1 | 场景=默认列表 | 期望=展示全部 15 条虚构授权记录 | 实测=筛选摘要「当前筛选 15 条 / 全部 15 条」；表格行=15 | 证据=docs/screenshots/ac1-list-all.png
+AC=AC1 | 状态筛选=草稿 | 期望=仅该状态 4 行 | 实测=筛选摘要「当前筛选 4 条 / 全部 15 条」；表格行=4；行内状态标签全部为「草稿」=true | 证据=docs/screenshots/ac1-status-draft.png
+AC=AC1 | 状态筛选=已签署 | 期望=仅该状态 6 行 | 实测=筛选摘要「当前筛选 6 条 / 全部 15 条」；表格行=6；行内状态标签全部为「已签署」=true | 证据=docs/screenshots/ac1-status-signed.png
+AC=AC1 | 状态筛选=已撤销 | 期望=仅该状态 3 行 | 实测=筛选摘要「当前筛选 3 条 / 全部 15 条」；表格行=3；行内状态标签全部为「已撤销」=true | 证据=docs/screenshots/ac1-status-revoked.png
+AC=AC1 | 状态筛选=已过期 | 期望=仅该状态 2 行 | 实测=筛选摘要「当前筛选 2 条 / 全部 15 条」；表格行=2；行内状态标签全部为「已过期」=true | 证据=docs/screenshots/ac1-status-expired.png
+AC=AC1 | 筛选=30 天内到期 | 期望=仅已签署且 30 天内到期的 3 行，且整行警示色 | 实测=筛选摘要「当前筛选 3 条 / 全部 15 条（仅已签署且 30 天内到期）」；表格行=3；警示色行=3；嘉宾=沈知远/林一舟/霍明川 | 证据=docs/screenshots/ac1-expiring-30d.png
+AC=交付物 | 场景=详情抽屉 | 期望=展示授权信息、扫描件、关联节目、下载与撤销入口 | 实测=抽屉标题「沈知远」；含授权范围/有效期/使用渠道/扫描件/关联节目 2 条/下载授权书/撤销授权 | 证据=docs/screenshots/drawer-detail.png
+AC=AC2 | 场景=撤销二次确认 | 期望=第一步填写原因，第二步弹窗再次确认且提示自动下架 | 实测=原因弹窗出现「撤销原因（必填）」；点下一步后出现「二次确认」与「确认撤销」按钮，未点确认前不发起撤销请求 | 证据=docs/screenshots/drawer-revoke-reason.png, docs/screenshots/drawer-revoke-confirm.png
+AC=AC3 | 角色=podcast_viewer | 期望=抽屉内不出现「下载授权书」与「撤销授权」按钮 | 实测=下载按钮=0；撤销按钮=0；只读提示=1；顶部角色显示 podcast_viewer=true | 证据=docs/screenshots/ac3-viewer-role.png

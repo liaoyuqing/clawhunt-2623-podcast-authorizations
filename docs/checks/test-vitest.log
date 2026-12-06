@@ -1,0 +1,37 @@
+
+ RUN  v3.2.7 <repo>
+
+ ✓ src/lib/authorization.test.ts > 到期计算 > 按自然日计算剩余天数，当天到期为 0 2ms
+ ✓ src/lib/authorization.test.ts > 到期计算 > 仅已签署且在 30 天内到期的记录需要警示 1ms
+ ✓ src/lib/authorization.test.ts > 列表筛选 > 状态筛选四态各自生效 1ms
+ ✓ src/lib/authorization.test.ts > 列表筛选 > 30 天内到期筛选只保留已签署的临期记录 0ms
+ ✓ src/lib/authorization.test.ts > 列表筛选 > 渠道筛选可与状态、临期组合 0ms
+ ✓ src/lib/authorization.test.ts > 关联节目 > 只统计已发布节目 0ms
+ ✓ src/mock/data.test.ts > mock 数据 > 共 15 条虚构授权记录 3ms
+ ✓ src/mock/data.test.ts > mock 数据 > 覆盖 draft / signed / revoked / expired 四种状态 2ms
+ ✓ src/mock/data.test.ts > mock 数据 > 30 天内到期的已签署记录恰好 3 条 1ms
+ ✓ src/mock/data.test.ts > mock 数据 > 包含所属企业为空的嘉宾与三种授权范围标签 1ms
+ ✓ src/mock/data.test.ts > mock 数据 > 已撤销记录带撤销原因，且其已发布节目自动下架 1ms
+ ✓ src/mock/api.test.ts > mock API > 按状态筛选返回对应记录 107ms
+ ✓ src/mock/api.test.ts > mock API > 拒绝非 PDF / JPG 的授权书 3ms
+ ✓ src/mock/api.test.ts > mock API > 拒绝超过 10MB 的授权书 10ms
+ ✓ src/mock/api.test.ts > mock API > 接受 10MB 以内的 PDF 并替换文件 97ms
+ ✓ src/mock/api.test.ts > mock API > 撤销必须带原因，且撤销后已发布节目自动下架 107ms
+ ✓ src/mock/api.test.ts > mock API > 保存范围与期限时校验日期顺序 193ms
+ ✓ src/mock/api.test.ts > mock API > 生成带有效期的签名下载链接 75ms
+ ✓ src/mock/api.test.ts > mock API > 没有扫描件时下载报错 76ms
+ ✓ src/pages/filters.test.tsx > 列表筛选与警示色（AC1） > 默认展示全部 15 条 633ms
+ ✓ src/pages/permissions.test.tsx > 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮 920ms
+ ✓ src/pages/filters.test.tsx > 列表筛选与警示色（AC1） > 勾选「30 天内到期」后只剩 3 条已签署记录 452ms
+ ✓ src/pages/filters.test.tsx > 列表筛选与警示色（AC1） > 30 天内到期的行带警示样式，非临期行不带 235ms
+ ✓ src/pages/permissions.test.tsx > 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口 389ms
+ ✓ src/pages/permissions.test.tsx > 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口 399ms
+ ✓ src/pages/revoke-flow.test.tsx > 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口 1624ms
+ ✓ src/pages/revoke-flow.test.tsx > 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求 936ms
+ ✓ src/pages/revoke-flow.test.tsx > 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因 1162ms
+
+ Test Files  6 passed (6)
+      Tests  28 passed (28)
+   Start at  20:47:40
+   Duration  35.36s (transform 10.31s, setup 3.06s, collect 72.45s, tests 7.45s, environment 7.67s, prepare 1.70s)
+
