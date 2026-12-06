@@ -27,19 +27,25 @@ export const __mockCalls = {
   update: [] as { id: string; patch: UpdateAuthorizationPatch }[],
 };
 
-let store: AuthorizationRecord[] = seedAuthorizations();
+let store: AuthorizationRecord[] | null = null;
+
+/** 首次取数时按传入的基准日生成数据，测试可注入固定日期，运行期即当天。 */
+function ensureStore(now: Date = new Date()): AuthorizationRecord[] {
+  if (!store) store = seedAuthorizations(now);
+  return store;
+}
 
 const delay = (ms = 90) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function find(id: string): AuthorizationRecord {
-  const record = store.find((item) => item.id === id);
+  const record = ensureStore().find((item) => item.id === id);
   if (!record) throw new Error('授权记录不存在');
   return record;
 }
 
 /** 仅供测试与演示重置内存数据。 */
 export function __resetMock(): void {
-  store = seedAuthorizations();
+  store = null;
   __mockCalls.list.length = 0;
   __mockCalls.revoke.length = 0;
   __mockCalls.download.length = 0;
@@ -53,7 +59,7 @@ export async function listAuthorizations(
 ): Promise<AuthorizationRecord[]> {
   await delay();
   __mockCalls.list.push({ ...filters });
-  return filterAuthorizations(store, filters, now).map((record) => ({ ...record }));
+  return filterAuthorizations(ensureStore(now), filters, now).map((record) => ({ ...record }));
 }
 
 export async function getAuthorization(id: string): Promise<AuthorizationRecord> {

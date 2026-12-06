@@ -5,7 +5,7 @@
 - 前端栈：React 18 + TypeScript + Vite + TDesign React
 - 数据层：本仓库内置 mock API（15 条虚构授权记录），无真实后端依赖
 - 权限：模拟 S2-IAM 的三个角色（`podcast_admin` / `podcast_editor` / `podcast_viewer`），按权限点控制下载、撤销、编辑、上传入口
-- 测试：Vitest + Testing Library，6 个测试文件 28 条用例
+- 测试：Vitest + Testing Library，6 个测试文件 29 条用例（含 1 条固定基准时间的确定性用例）
 
 ## 快速开始
 
@@ -34,42 +34,35 @@ npm run shots
 执行 `npm test`（即 `vitest run`）的真实输出，原始日志见 [docs/checks/test-vitest.log](docs/checks/test-vitest.log)：
 
 ```text
-RUN  v3.2.7 <repo>
+> podcast-authorization-console@1.0.0 test
+> vitest run
 
- ✓ src/lib/authorization.test.ts > 到期计算 > 按自然日计算剩余天数，当天到期为 0 2ms
- ✓ src/lib/authorization.test.ts > 到期计算 > 仅已签署且在 30 天内到期的记录需要警示 1ms
- ✓ src/lib/authorization.test.ts > 列表筛选 > 状态筛选四态各自生效 1ms
- ✓ src/lib/authorization.test.ts > 列表筛选 > 30 天内到期筛选只保留已签署的临期记录 0ms
- ✓ src/lib/authorization.test.ts > 列表筛选 > 渠道筛选可与状态、临期组合 0ms
- ✓ src/lib/authorization.test.ts > 关联节目 > 只统计已发布节目 0ms
- ✓ src/mock/data.test.ts > mock 数据 > 共 15 条虚构授权记录 3ms
- ✓ src/mock/data.test.ts > mock 数据 > 覆盖 draft / signed / revoked / expired 四种状态 2ms
- ✓ src/mock/data.test.ts > mock 数据 > 30 天内到期的已签署记录恰好 3 条 1ms
- ✓ src/mock/data.test.ts > mock 数据 > 包含所属企业为空的嘉宾与三种授权范围标签 1ms
- ✓ src/mock/data.test.ts > mock 数据 > 已撤销记录带撤销原因，且其已发布节目自动下架 1ms
- ✓ src/mock/api.test.ts > mock API > 按状态筛选返回对应记录 107ms
- ✓ src/mock/api.test.ts > mock API > 拒绝非 PDF / JPG 的授权书 3ms
- ✓ src/mock/api.test.ts > mock API > 拒绝超过 10MB 的授权书 10ms
- ✓ src/mock/api.test.ts > mock API > 接受 10MB 以内的 PDF 并替换文件 97ms
- ✓ src/mock/api.test.ts > mock API > 撤销必须带原因，且撤销后已发布节目自动下架 107ms
- ✓ src/mock/api.test.ts > mock API > 保存范围与期限时校验日期顺序 193ms
- ✓ src/mock/api.test.ts > mock API > 生成带有效期的签名下载链接 75ms
- ✓ src/mock/api.test.ts > mock API > 没有扫描件时下载报错 76ms
- ✓ src/pages/filters.test.tsx > 列表筛选与警示色（AC1） > 默认展示全部 15 条 633ms
- ✓ src/pages/permissions.test.tsx > 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮 920ms
- ✓ src/pages/filters.test.tsx > 列表筛选与警示色（AC1） > 勾选「30 天内到期」后只剩 3 条已签署记录 452ms
- ✓ src/pages/filters.test.tsx > 列表筛选与警示色（AC1） > 30 天内到期的行带警示样式，非临期行不带 235ms
- ✓ src/pages/permissions.test.tsx > 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口 389ms
- ✓ src/pages/permissions.test.tsx > 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口 399ms
- ✓ src/pages/revoke-flow.test.tsx > 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口 1624ms
- ✓ src/pages/revoke-flow.test.tsx > 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求 936ms
- ✓ src/pages/revoke-flow.test.tsx > 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因 1162ms
+
+ RUN  v3.2.7 <repo>
+
+ ✓ src/mock/data.test.ts (5 tests) 8ms
+ ✓ src/lib/authorization.test.ts (6 tests) 7ms
+ ✓ src/mock/api.test.ts (8 tests) 613ms
+ ✓ src/pages/permissions.test.tsx (3 tests) 1619ms
+   ✓ 角色权限（AC3） > podcast_viewer 看不到下载与撤销按钮  792ms
+   ✓ 角色权限（AC3） > podcast_editor 可见下载、撤销与编辑入口  421ms
+   ✓ 角色权限（AC3） > podcast_admin 同样可见下载与撤销入口  403ms
+ ✓ src/pages/filters.test.tsx (4 tests) 1644ms
+   ✓ 列表筛选与警示色（AC1） > 默认展示全部 15 条  501ms
+   ✓ 列表筛选与警示色（AC1） > 勾选「30 天内到期」后只剩 3 条已签署记录  464ms
+   ✓ 列表筛选与警示色（AC1） > 注入固定基准时间 2026-12-06 后临期仍为 3 条（不依赖运行当天）  438ms
+ ✓ src/pages/revoke-flow.test.tsx (3 tests) 3599ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 未填原因点击下一步不发请求，仅填原因也不发请求，二次确认后才调用撤销接口  1526ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 二次确认弹窗点「返回修改」不会发请求  956ms
+   ✓ 撤销授权：原因必填 + 二次确认（AC2） > 撤销成功后状态变为已撤销，并记录原因  1115ms
 
  Test Files  6 passed (6)
-      Tests  28 passed (28)
-   Start at  20:47:40
-   Duration  35.36s (transform 10.31s, setup 3.06s, collect 72.45s, tests 7.45s, environment 7.67s, prepare 1.70s)
+      Tests  29 passed (29)
+   Start at  21:09:03
+   Duration  25.66s (transform 7.90s, setup 2.10s, collect 51.02s, tests 7.49s, environment 5.32s, prepare 745ms)
 ```
+
+注：`Duration` 是整个测试进程的墙钟耗时，后面的 `transform` / `setup` / `collect` / `tests` / `environment` 分项是各 worker 并行累计的 CPU 时间，分项之和大于 `Duration` 属于 vitest 的并行统计口径，两者并不矛盾。
 
 构建（`npm run build`：`tsc --noEmit && vite build`）退出码 0，原始日志见 [docs/checks/build.log](docs/checks/build.log)：
 
@@ -79,9 +72,30 @@ transforming...
 ✓ 3901 modules transformed.
 dist/index.html                   0.43 kB │ gzip:   0.33 kB
 dist/assets/index-*.css         281.36 kB │ gzip:  30.67 kB
-dist/assets/index-*.js          863.80 kB │ gzip: 255.06 kB
-✓ built in 35.58s
+dist/assets/index-*.js          863.91 kB │ gzip: 255.15 kB
+✓ built in 30.88s
 ```
+
+## 确定性离线复现（不依赖运行当天）
+
+「30 天内到期」的判定不依赖运行当天的系统时间：`scripts/check-expiring.mjs` 把基准日写死为 `2026-12-06`，用 `seedAuthorizations(new Date('2026-12-06T00:00:00+08:00'))` 生成数据后调用 `isExpiringSoon` 与 `filterAuthorizations`，并断言总数为 15、临期为 3：
+
+```powershell
+node scripts/check-expiring.mjs
+```
+
+真实输出（同时保存为 [docs/checks/deterministic.log](docs/checks/deterministic.log)）：
+
+```text
+基准日: 2026-12-06（Asia/Shanghai，固定写死，与运行当天无关）
+总数: 15
+临期条数: 3
+临期姓名: 沈知远、林一舟、霍明川
+筛选器（expiringOnly=true）返回: 3 条，姓名与上一致=true
+断言通过: 总数=15，临期=3
+```
+
+页面级测试同样覆盖该点：`src/pages/filters.test.tsx` 的「注入固定基准时间 2026-12-06 后临期仍为 3 条（不依赖运行当天）」用例，给页面传入固定 `now`，断言筛选摘要仍为「当前筛选 3 条 / 全部 15 条」、三条临期记录与「剩余 9 天到期」提示都存在。任何一天运行结果都一样。
 
 ## 页面与截图
 
@@ -162,25 +176,26 @@ dist/assets/index-*.js          863.80 kB │ gzip: 255.06 kB
 ```text
 src/
   App.tsx                         应用外壳与角色切换
-  pages/PodcastAuthorizations.tsx 列表页（筛选、表格、抽屉、弹窗编排）
+  pages/PodcastAuthorizations.tsx 列表页（筛选、表格、抽屉、弹窗编排；支持注入固定 now）
   components/AuthorizationDrawer.tsx      详情抽屉
   components/RevokeAuthorizationDialog.tsx 两步撤销弹窗
   lib/authorization.ts            筛选与临期计算
-  mock/data.ts                    15 条虚构数据
+  mock/data.ts                    15 条虚构数据（seedAuthorizations(base) 可按基准日生成）
   mock/api.ts                     mock API 与调用日志
   mock/iam.ts                     S2-IAM 接口桩
   pages/*.test.tsx                页面级测试（AC1/AC2/AC3）
   mock/*.test.ts                  数据与接口测试
+scripts/check-expiring.mjs       固定基准日的确定性临期校验（node 直接运行）
 scripts/capture-screenshots.mjs   Playwright 截图与 AC 状态日志
 docs/screenshots/                 10 张实拍截图
-docs/checks/                      测试日志、构建日志、AC 状态文本日志
+docs/checks/                      测试日志、构建日志、确定性校验日志、AC 状态文本日志
 ```
 
 ## 验收对照
 
 | AC | 证据 |
 | --- | --- |
-| AC1：4 种状态筛选与「30 天内到期」筛选结果各一张截图 | 5 张截图见上表；`docs/checks/ac-states.log` 记录每次筛选的摘要与表格行数（4 / 6 / 3 / 2 / 3 行）；`src/pages/filters.test.tsx` 另有临期警示样式断言 |
+| AC1：4 种状态筛选与「30 天内到期」筛选结果各一张截图 | 5 张截图见上表；`docs/checks/ac-states.log` 记录每次筛选的摘要与表格行数（4 / 6 / 3 / 2 / 3 行）；`src/pages/filters.test.tsx` 4 条用例覆盖筛选与警示样式，其中 1 条注入固定基准时间 2026-12-06 证明不依赖运行当天；`scripts/check-expiring.mjs` 用同一固定基准日离线复算并断言 15 / 3 |
 | AC2：撤销必须填写原因并二次确认后才发请求（单测） | `src/pages/revoke-flow.test.tsx` 3 条用例：空原因不发请求、仅填原因未确认不发请求、二次确认后调用 1 次且原因一致；另有用例覆盖「返回修改」不发请求 |
 | AC3：podcast_viewer 看不到下载与撤销按钮 | `src/pages/permissions.test.tsx` 断言 download/revoke/edit/upload 按钮均不存在且显示只读提示；`ac3-viewer-role.png` 为同一状态的真实截图 |
 

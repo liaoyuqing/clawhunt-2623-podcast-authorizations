@@ -26,9 +26,12 @@ const STATUS_THEME: Record<AuthorizationRecord['status'], 'default' | 'success' 
 
 interface Props {
   session: SessionUser;
+  /** 可注入的固定基准时间（测试用）；缺省取当前时刻。 */
+  now?: Date;
 }
 
-export default function PodcastAuthorizations({ session }: Props) {
+export default function PodcastAuthorizations({ session, now }: Props) {
+  const baseNow = useMemo(() => now ?? new Date(), [now]);
   const [filters, setFilters] = useState<AuthorizationFilters>(DEFAULT_FILTERS);
   const [records, setRecords] = useState<AuthorizationRecord[]>([]);
   const [total, setTotal] = useState(0);
@@ -43,13 +46,13 @@ export default function PodcastAuthorizations({ session }: Props) {
     async (next: AuthorizationFilters = filters) => {
       setLoading(true);
       try {
-        const rows = await listAuthorizations(next);
+        const rows = await listAuthorizations(next, baseNow);
         setRecords(rows);
       } finally {
         setLoading(false);
       }
     },
-    [filters],
+    [filters, baseNow],
   );
 
   useEffect(() => {
@@ -57,8 +60,8 @@ export default function PodcastAuthorizations({ session }: Props) {
   }, [filters, refresh]);
 
   useEffect(() => {
-    void listAuthorizations(DEFAULT_FILTERS).then((rows) => setTotal(rows.length));
-  }, []);
+    void listAuthorizations(DEFAULT_FILTERS, baseNow).then((rows) => setTotal(rows.length));
+  }, [baseNow]);
 
   const openDetail = useCallback((record: AuthorizationRecord) => {
     setDetail(record);
@@ -145,8 +148,8 @@ export default function PodcastAuthorizations({ session }: Props) {
         title: '有效期',
         width: 230,
         cell: ({ row }) => {
-          const soon = isExpiringSoon(row);
-          const days = daysUntil(row.validTo);
+          const soon = isExpiringSoon(row, baseNow);
+          const days = daysUntil(row.validTo, baseNow);
           return (
             <div className="validity-cell">
               <span>
@@ -190,7 +193,7 @@ export default function PodcastAuthorizations({ session }: Props) {
         ),
       },
     ];
-  }, [openDetail]);
+  }, [openDetail, baseNow]);
 
   const visibleCount = records.length;
 
@@ -244,7 +247,7 @@ export default function PodcastAuthorizations({ session }: Props) {
           loading={loading}
           hover
           stripe
-          rowClassName={(params) => (isExpiringSoon(params.row) ? 'auth-row--expiring' : '')}
+          rowClassName={(params) => (isExpiringSoon(params.row, baseNow) ? 'auth-row--expiring' : '')}
           onRowClick={({ row }) => openDetail(row)}
           empty="没有符合筛选条件的授权记录"
         />
